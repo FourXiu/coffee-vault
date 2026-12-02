@@ -1,0 +1,12 @@
+services:
+  coffee:
+    build: .
+    container_name: coffee-log
+    restart: unless-stopped
+    ports:
+      - "8765:8000"
+    volumes:
+      - ./data:/data
+    environment:
+      - COFFEE_DATA_DIR=/data
+      - TZ=Asia/Shanghai
