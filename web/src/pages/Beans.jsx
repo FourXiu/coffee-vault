@@ -4,7 +4,7 @@ import { Field, Checkbox, Modal, RoastBadge, optionPairs, optionLabel, optionDef
 
 const emptyBean = {
   name: '', roaster: '', roastLevel: 'MEDIUM', origin: '', varietal: '', isBlend: false,
-  imagePath: '', components: [],
+  imagePath: '', components: [], recommendedRestDays: 0,
 }
 
 export function BeansPage({ onBeanClick }) {
@@ -155,6 +155,10 @@ export function BeanModal({ bean, roasters, varietals, processMethods = [], roas
       <div style={{ marginTop: 10 }}>
         <Field label="烘焙度" required options={roastOptions} value={form.roastLevel} onChange={changeRoast} />
         <div style={{ marginTop: 6 }}><RoastBadge level={form.roastLevel} /></div>
+      </div>
+      <div style={{ marginTop: 10 }}>
+        <Field label="建议养豆天数（选填）" type="number" value={form.recommendedRestDays ?? 0}
+          onChange={(v) => set('recommendedRestDays', Number(v) || 0)} />
       </div>
       {!form.isBlend && (
         <div style={{ marginTop: 10 }}>

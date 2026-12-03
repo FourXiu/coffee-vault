@@ -80,6 +80,8 @@ def list_beans():
             bean = row_to_dict(r)
             bean["components"] = [row_to_dict(c) for c in conn.execute(
                 "SELECT * FROM bean_components WHERE beanId=? ORDER BY id", (bean["id"],))]
+            bean["batches"] = [row_to_dict(b) for b in conn.execute(
+                "SELECT * FROM batches WHERE beanId=? ORDER BY roastDate DESC", (bean["id"],))]
             result.append(bean)
         return result
 
@@ -111,17 +113,19 @@ def save_bean(bean_id, payload):
         ensure_options("processMethod", [component.get("processMethod", "")])
     with get_db() as conn:
         if bean_id:
-            conn.execute("UPDATE beans SET name=?,roaster=?,roastLevel=?,origin=?,varietal=?,processMethod=?,isBlend=?,imagePath=?,updatedAt=? WHERE id=?",
+            conn.execute("UPDATE beans SET name=?,roaster=?,roastLevel=?,origin=?,varietal=?,processMethod=?,recommendedRestDays=?,isBlend=?,imagePath=?,updatedAt=? WHERE id=?",
                          (payload.get("name", ""), payload.get("roaster", ""), payload.get("roastLevel", "MEDIUM"),
                           payload.get("origin", ""), payload.get("varietal", ""), process_method,
+                          int(payload.get("recommendedRestDays", 0) or 0),
                           int(payload.get("isBlend", False)), payload.get("imagePath", ""), at, bean_id))
             for row in conn.execute("SELECT id FROM bean_components WHERE beanId=?", (bean_id,)):
                 add_deletion(conn, "component", row["id"], at)
             conn.execute("DELETE FROM bean_components WHERE beanId=?", (bean_id,))
         else:
-            cur = conn.execute("INSERT INTO beans(name,roaster,roastLevel,origin,varietal,processMethod,isBlend,imagePath,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            cur = conn.execute("INSERT INTO beans(name,roaster,roastLevel,origin,varietal,processMethod,recommendedRestDays,isBlend,imagePath,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                                (payload.get("name", ""), payload.get("roaster", ""), payload.get("roastLevel", "MEDIUM"),
                                 payload.get("origin", ""), payload.get("varietal", ""), process_method,
+                                int(payload.get("recommendedRestDays", 0) or 0),
                                 int(payload.get("isBlend", False)), payload.get("imagePath", ""), at, at))
             bean_id = cur.lastrowid
         for c in payload.get("components", []):
@@ -458,9 +462,10 @@ def import_data(payload):
             conn.execute(f"DELETE FROM {table}")
         for b in payload.get("beans", []):
             image = photo_name(b.get("imagePath") or b.get("imageFileName") or "")
-            conn.execute("INSERT INTO beans(id,name,roaster,roastLevel,origin,varietal,processMethod,isBlend,imagePath,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            conn.execute("INSERT INTO beans(id,name,roaster,roastLevel,origin,varietal,processMethod,recommendedRestDays,isBlend,imagePath,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                          (b.get("id"), b.get("name", ""), b.get("roaster", ""), b.get("roastLevel", "MEDIUM"),
                           b.get("origin", ""), b.get("varietal", ""), b.get("processMethod", ""),
+                          int(b.get("recommendedRestDays", 0) or 0),
                           int(b.get("isBlend", False)), image, b.get("createdAt", 0), b.get("updatedAt", 0)))
         for c in payload.get("components", []):
             conn.execute("INSERT INTO bean_components(id,beanId,name,origin,varietal,processMethod,roastLevel,updatedAt) VALUES(?,?,?,?,?,?,?,?)",

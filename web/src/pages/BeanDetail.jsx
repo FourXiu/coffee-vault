@@ -93,7 +93,7 @@ export function BeanDetailPage({ beanId, onBack, onNewRecord }) {
       <button className="fab" onClick={() => { setEditingBatch(null); setShowBatch(true) }}>＋</button>
 
       {showBatch && (
-        <BatchModal batch={editingBatch} beanId={beanId} channels={channels}
+        <BatchModal batch={editingBatch} beanId={beanId} channels={channels} batches={data.batches}
           onClose={() => setShowBatch(false)} onSaved={async () => { setShowBatch(false); await load() }} />
       )}
       {showEditBean && (
@@ -105,10 +105,11 @@ export function BeanDetailPage({ beanId, onBack, onNewRecord }) {
   )
 }
 
-function BatchModal({ batch, beanId, channels, onClose, onSaved }) {
+function BatchModal({ batch, beanId, channels, batches = [], onClose, onSaved }) {
+  const previous = batches.filter((b) => b.id !== batch?.id).sort((a, b) => b.roastDate - a.roastDate)[0]
   const [form, setForm] = useState({
     roastDate: batch?.roastDate || Date.now(),
-    initialGrams: String(batch?.initialGrams ?? 200),
+    initialGrams: fmtNum(batch?.initialGrams ?? previous?.initialGrams ?? 200),
     purchaseChannel: batch?.purchaseChannel || optionDefault('purchaseChannel'),
   })
   const [error, setError] = useState('')

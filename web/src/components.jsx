@@ -34,6 +34,10 @@ function contrastText(hex) {
   return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#3E2723' : '#fff'
 }
 
+export function daysBetween(from, to = Date.now()) {
+  return Math.max(0, Math.floor((to - from) / 86400000))
+}
+
 export function fmtNum(value, digits = 2) {
   const n = Number(value)
   if (!Number.isFinite(n)) return '0'

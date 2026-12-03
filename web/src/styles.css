@@ -141,6 +141,13 @@ button { cursor: pointer; }
 .overall-value { font-size: 18px; font-weight: 700; color: var(--primary); }
 .heart-btn { font-size: 24px; line-height: 1; cursor: pointer; user-select: none; }
 
+.rest-block { margin: 6px 0 4px; }
+.rest-block .rest-bar { width: 100%; margin: 0; }
+.rest-text { text-align: left; margin-top: 4px; }
+.rest-bar { height: 6px; border-radius: 999px; background: rgba(78, 52, 46, .12); margin: 6px 0 2px; overflow: hidden; }
+.rest-fill { height: 100%; border-radius: 999px; background: #C98A4B; transition: width .2s; }
+.rest-fill.done { background: #4E8D55; }
+
 .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 16px; }
 .tabs button {
   flex: 1; padding: 10px; background: none; border: none;
@@ -209,7 +216,7 @@ button { cursor: pointer; }
 .ratio-fill.low { background: var(--error); }
 .batch-lines { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
 .batch-line {
-  display: grid; grid-template-columns: 84px 1fr 56px; align-items: center;
+  display: grid; grid-template-columns: 84px 1fr; align-items: center;
   gap: 8px; margin: 7px 0; font-size: 12px;
 }
 

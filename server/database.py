@@ -71,6 +71,7 @@ def init_db():
                 origin TEXT NOT NULL DEFAULT '',
                 varietal TEXT NOT NULL DEFAULT '',
                 processMethod TEXT NOT NULL DEFAULT '',
+                recommendedRestDays INTEGER NOT NULL DEFAULT 0,
                 isBlend INTEGER NOT NULL DEFAULT 0,
                 imagePath TEXT NOT NULL DEFAULT '',
                 createdAt INTEGER NOT NULL DEFAULT 0,
@@ -182,6 +183,10 @@ def init_db():
             pass
         try:
             conn.execute("ALTER TABLE bean_components ADD COLUMN processMethod TEXT NOT NULL DEFAULT ''")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE beans ADD COLUMN recommendedRestDays INTEGER NOT NULL DEFAULT 0")
         except sqlite3.OperationalError:
             pass
         try:

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
-import { Empty, RoastBadge, optionLabel } from '../components'
+import { Empty, RoastBadge, optionLabel, daysBetween } from '../components'
 import { imageUrl } from './Beans'
 
 function ratioLevel(ratio) {
@@ -129,19 +129,24 @@ export function InventoryPage({ onOpenBean }) {
                 <div className="batch-lines">
                   {beanBatches.map((batch) => {
                     const info = infos[batch.id] || {}
-                    const batchRatio = batch.initialGrams > 0
-                      ? Math.min(100, (batch.remainingGrams / batch.initialGrams) * 100)
-                      : 0
+                    const isFinished = info.isFinished ?? batch.remainingGrams <= 0.05
+                    const restDays = isFinished ? 0 : (bean.recommendedRestDays || 0)
+                    const age = info.ageDays ?? daysBetween(batch.roastDate)
+                    const restDone = restDays > 0 && age >= restDays
                     return (
-                      <div key={batch.id} className="batch-line">
-                        <span>{new Date(batch.roastDate).toLocaleDateString('zh-CN')}</span>
-                        <span className="muted small">
-                          {Number(batch.remainingGrams).toFixed(1)}g · {info.statusLabel || (batchRatio <= 0 ? '已喝完' : '可用')}
-                          {batch.purchaseChannel ? ` · ${batch.purchaseChannel}` : ''}
-                        </span>
-                        <div className="mini-bar">
-                          <div className={`ratio-fill ${ratioLevel(batchRatio)}`} style={{ width: `${batchRatio}%` }} />
+                      <div key={batch.id}>
+                        <div className="batch-line">
+                          <span>{new Date(batch.roastDate).toLocaleDateString('zh-CN')}</span>
+                          {batch.purchaseChannel && <span className="muted small">{batch.purchaseChannel}</span>}
                         </div>
+                        {restDays > 0 && <div className="rest-block">
+                          {!restDone && <div className="rest-bar">
+                            <div className="rest-fill" style={{ width: `${Math.min(100, age / restDays * 100)}%` }} />
+                          </div>}
+                          <div className="small rest-text">
+                            养豆 {age} 天{restDone ? '' : ` · 剩余 ${Math.max(0, restDays - age)} 天`}
+                          </div>
+                        </div>}
                       </div>
                     )
                   })}
