@@ -111,12 +111,15 @@ function BatchModal({ batch, beanId, channels, batches = [], onClose, onSaved })
     roastDate: batch?.roastDate || Date.now(),
     initialGrams: fmtNum(batch?.initialGrams ?? previous?.initialGrams ?? 200),
     purchaseChannel: batch?.purchaseChannel || optionDefault('purchaseChannel'),
+    purchasePrice: batch?.purchasePrice || 0,
+    pricePerGram: batch?.pricePerGram || 0,
   })
   const [error, setError] = useState('')
   const save = async () => {
     const grams = Number(form.initialGrams)
     if (!grams || grams <= 0) { setError('克数无效'); return }
-    const payload = { beanId, roastDate: form.roastDate, initialGrams: grams, purchaseChannel: form.purchaseChannel }
+    const payload = { beanId, roastDate: form.roastDate, initialGrams: grams, purchaseChannel: form.purchaseChannel,
+      purchasePrice: Number(form.purchasePrice) || 0, pricePerGram: Number(form.pricePerGram) || 0 }
     if (batch?.id) await api.put(`/api/batches/${batch.id}`, payload)
     else await api.post('/api/batches', payload)
     onSaved()
@@ -131,6 +134,11 @@ function BatchModal({ batch, beanId, channels, batches = [], onClose, onSaved })
       </div>
       <Field label="初始克数 (g)" required type="number" value={form.initialGrams} onChange={(v) => setForm({ ...form, initialGrams: v })} />
       <div style={{ marginTop: 10 }}><Field label="购买渠道（选填）" options={optionPairs('purchaseChannel')} value={form.purchaseChannel} onChange={(v) => setForm({ ...form, purchaseChannel: v })} /></div>
+      <div className="field-row" style={{ marginTop: 10 }}>
+        <Field label="购入总价 ¥" type="number" value={form.purchasePrice} onChange={(v) => setForm({ ...form, purchasePrice: v })} />
+        <Field label="直接填克价 ¥/g（优先）" type="number" step="0.001" value={form.pricePerGram} onChange={(v) => setForm({ ...form, pricePerGram: v })} />
+      </div>
+      <div className="muted small" style={{ marginTop: 6 }}>克价留空时按购入总价 ÷ 初始克数自动计算。</div>
       {error && <div className="error" style={{ marginTop: 10 }}>{error}</div>}
     </Modal>
   )

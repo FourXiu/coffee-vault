@@ -13,6 +13,11 @@ DEFAULT_SETTINGS = {
     "doseLight": 19.5,
     "doseMedium": 19.0,
     "doseDark": 18.5,
+    # Home Assistant 环境温湿度接入（米家温湿度计经蓝牙网关上报到 HA）
+    "haUrl": "",
+    "haToken": "",
+    "haTempEntity": "",
+    "haHumidityEntity": "",
 }
 
 DEFAULT_OPTIONS = {
@@ -96,11 +101,22 @@ def init_db():
                 initialGrams REAL NOT NULL DEFAULT 0,
                 remainingGrams REAL NOT NULL DEFAULT 0,
                 purchaseChannel TEXT NOT NULL DEFAULT '',
+                purchasePrice REAL NOT NULL DEFAULT 0,
+                pricePerGram REAL NOT NULL DEFAULT 0,
                 createdAt INTEGER NOT NULL DEFAULT 0,
                 updatedAt INTEGER NOT NULL DEFAULT 0,
                 FOREIGN KEY(beanId) REFERENCES beans(id) ON DELETE CASCADE
             );
             CREATE INDEX IF NOT EXISTS idx_batches_bean ON batches(beanId);
+            CREATE TABLE IF NOT EXISTS ingredients (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL DEFAULT '',
+                kind TEXT NOT NULL DEFAULT 'MILK',
+                volumeMl REAL NOT NULL DEFAULT 0,
+                price REAL NOT NULL DEFAULT 0,
+                priceHistory TEXT NOT NULL DEFAULT '[]',
+                updatedAt INTEGER NOT NULL DEFAULT 0
+            );
             CREATE TABLE IF NOT EXISTS brew_records (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 batchId INTEGER NOT NULL,
@@ -116,10 +132,18 @@ def init_db():
                 agingDaysAtBrew INTEGER NOT NULL DEFAULT 0,
                 drinkType TEXT NOT NULL DEFAULT 'OTHER',
                 espressoShots REAL NOT NULL DEFAULT 1,
+                concentrateGrams REAL,
+                ingredientsJson TEXT NOT NULL DEFAULT '[]',
                 waterMl REAL,
                 isColdWater INTEGER NOT NULL DEFAULT 0,
                 milkMl REAL,
                 milkType TEXT,
+                ingredientId INTEGER,
+                ingredientMl REAL,
+                ingredientName TEXT,
+                ingredientKind TEXT,
+                ingredientVolumeMl REAL,
+                ingredientPrice REAL,
                 milkFrothed INTEGER NOT NULL DEFAULT 0,
                 syrup TEXT,
                 iceGrams REAL,
@@ -133,6 +157,8 @@ def init_db():
                 aroma REAL NOT NULL DEFAULT 0,
                 overall REAL NOT NULL DEFAULT 0,
                 tastingNote TEXT NOT NULL DEFAULT '',
+                ambientTemp REAL,
+                ambientHumidity REAL,
                 favorite INTEGER NOT NULL DEFAULT 0,
                 backedUp INTEGER NOT NULL DEFAULT 0,
                 updatedAt INTEGER NOT NULL DEFAULT 0,
@@ -165,6 +191,8 @@ def init_db():
                 label TEXT NOT NULL DEFAULT '',
                 color TEXT NOT NULL DEFAULT '',
                 defaultDose REAL NOT NULL DEFAULT 0,
+                recipe TEXT NOT NULL DEFAULT '',
+                recipeItems TEXT NOT NULL DEFAULT '[]',
                 isDefault INTEGER NOT NULL DEFAULT 0,
                 sortOrder INTEGER NOT NULL DEFAULT 0,
                 updatedAt INTEGER NOT NULL DEFAULT 0
@@ -201,6 +229,44 @@ def init_db():
             conn.execute("ALTER TABLE options ADD COLUMN isDefault INTEGER NOT NULL DEFAULT 0")
         except sqlite3.OperationalError:
             pass
+        try:
+            conn.execute("ALTER TABLE options ADD COLUMN recipe TEXT NOT NULL DEFAULT ''")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE brew_records ADD COLUMN ambientTemp REAL")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE brew_records ADD COLUMN ambientHumidity REAL")
+        except sqlite3.OperationalError:
+            pass
+        for table, column, definition in (
+            ("batches", "purchasePrice", "REAL NOT NULL DEFAULT 0"),
+            ("batches", "pricePerGram", "REAL NOT NULL DEFAULT 0"),
+            ("brew_records", "ingredientId", "INTEGER"),
+            ("brew_records", "ingredientMl", "REAL"),
+            ("brew_records", "ingredientName", "TEXT"),
+            ("brew_records", "ingredientKind", "TEXT"),
+            ("brew_records", "ingredientVolumeMl", "REAL"),
+            ("brew_records", "ingredientPrice", "REAL"),
+            ("brew_records", "concentrateGrams", "REAL"),
+            ("brew_records", "ingredientsJson", "TEXT NOT NULL DEFAULT '[]'"),
+            ("options", "recipeItems", "TEXT NOT NULL DEFAULT '[]'"),
+            ("ingredients", "priceHistory", "TEXT NOT NULL DEFAULT '[]'"),
+        ):
+            try:
+                conn.execute("ALTER TABLE %s ADD COLUMN %s %s" % (table, column, definition))
+            except sqlite3.OperationalError:
+                pass
+        # 旧记录没有原料价格快照：迁移时用当前已知价格补齐一次。
+        # 之后修改原料价格只会影响新记录，不再回写历史记录。
+        conn.execute("""UPDATE brew_records SET
+            ingredientName=(SELECT name FROM ingredients WHERE ingredients.id=brew_records.ingredientId),
+            ingredientKind=(SELECT kind FROM ingredients WHERE ingredients.id=brew_records.ingredientId),
+            ingredientVolumeMl=(SELECT volumeMl FROM ingredients WHERE ingredients.id=brew_records.ingredientId),
+            ingredientPrice=(SELECT price FROM ingredients WHERE ingredients.id=brew_records.ingredientId)
+            WHERE ingredientId IS NOT NULL AND ingredientPrice IS NULL""")
         seed_options(conn)
         ensure_default_options(conn)
 

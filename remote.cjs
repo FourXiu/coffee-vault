@@ -1,4 +1,5 @@
 const { Client } = require('ssh2');
+const _cred = require('./nas_cred.cjs')();
 const c = new Client();
 const cmd = process.argv[2];
 if (!cmd) { console.error('usage: node remote.cjs <command>'); process.exit(1); }
@@ -11,4 +12,4 @@ c.on('ready', () => {
   });
 });
 c.on('error', e => { console.error('SSH error:', e.message); process.exit(1); });
-c.connect({ host: process.env.NAS_HOST, port: parseInt(process.env.NAS_PORT || '22'), username: process.env.NAS_USER, password: process.env.NAS_PASS, readyTimeout: 20000 });
+c.connect({ host: _cred.host, port: _cred.port, username: _cred.username, password: _cred.password, readyTimeout: 20000 });

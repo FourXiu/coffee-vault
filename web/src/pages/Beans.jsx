@@ -1,26 +1,39 @@
 import React, { useEffect, useState } from 'react'
 import { api } from '../api'
-import { Field, Checkbox, Modal, RoastBadge, optionPairs, optionLabel, optionDefault } from '../components'
+import { Field, Checkbox, Modal, RoastBadge, optionPairs, optionLabel, optionDefault, fmtNum } from '../components'
+import { ImageCropper } from '../ImageCropper'
+
+// 该豆子最近一次收藏的萃取记录：按 beanId 找批次，再取 favorite 记录里 timestamp 最大的一条
+export function latestFavoriteForBean(batches, records, beanId) {
+  const batchIds = new Set(batches.filter((b) => b.beanId === beanId).map((b) => b.id))
+  return records
+    .filter((r) => batchIds.has(r.batchId) && !!r.favorite)
+    .sort((a, b) => b.timestamp - a.timestamp)[0] || null
+}
 
 const emptyBean = {
   name: '', roaster: '', roastLevel: 'MEDIUM', origin: '', varietal: '', isBlend: false,
   imagePath: '', components: [], recommendedRestDays: 0,
 }
 
-export function BeansPage({ onBeanClick }) {
+export function BeansPage({ onBeanClick, onShowRecords }) {
   const [beans, setBeans] = useState([])
   const [editing, setEditing] = useState(null)
   const [showModal, setShowModal] = useState(false)
   const [roasters, setRoasters] = useState([])
   const [varietals, setVarietals] = useState([])
   const [processMethods, setProcessMethods] = useState([])
+  const [batches, setBatches] = useState([])
+  const [records, setRecords] = useState([])
 
   const load = async () => {
-    const [b, r, v, p] = await Promise.all([
+    const [b, r, v, p, ba, rec] = await Promise.all([
       api.get('/api/beans'), api.get('/api/meta/roasters'),
       api.get('/api/meta/varietals'), api.get('/api/meta/process-methods'),
+      api.get('/api/batches'), api.get('/api/records'),
     ])
     setBeans(b); setRoasters(r); setVarietals(v); setProcessMethods(p)
+    setBatches(ba); setRecords(rec)
   }
   useEffect(() => { load() }, [])
 
@@ -34,13 +47,15 @@ export function BeansPage({ onBeanClick }) {
     <>
       <div className="bean-grid">
         {beans.length === 0 ? <div className="empty">还没有豆子档案</div> : beans.map((bean) => {
+          const fav = latestFavoriteForBean(batches, records, bean.id)
           return (
-            <div key={bean.id} className="card clickable" onClick={() => onBeanClick(bean.id)}>
+            <div key={bean.id} className="card clickable" onClick={() => onShowRecords?.(bean.id)}>
               {bean.imagePath && <img className="bean-img" src={imageUrl(bean.imagePath)} alt="" />}
               <div className="row-between">
                 <span className="bold" style={{ fontSize: 17 }}>{bean.name}</span>
                 <span className="row" style={{ gap: 8 }}>
                   <RoastBadge level={bean.roastLevel} />
+                  <button className="btn btn-sm btn-outline" onClick={(e) => { e.stopPropagation(); onBeanClick(bean.id) }}>详情</button>
                   <button className="btn btn-sm btn-outline" onClick={(e) => { e.stopPropagation(); openEdit(bean) }}>编辑</button>
                 </span>
               </div>
@@ -60,6 +75,30 @@ export function BeansPage({ onBeanClick }) {
                   ))}
                 </div>
               )}
+              {fav && (
+                <div className="favorite-recipe">
+                  <div className="row-between" style={{ marginBottom: 6 }}>
+                    <span className="favorite-recipe-title">♥ 最近收藏的萃取参数</span>
+                    <span className="muted small">{new Date(fav.timestamp).toLocaleDateString('zh-CN')}</span>
+                  </div>
+                  <div className="param-grid">
+                    <div className="param-item"><span className="param-label">粉量</span><span className="param-value">{fmtNum(fav.doseGrams)}g</span></div>
+                    <div className="param-item"><span className="param-label">研磨</span><span className="param-value">{fav.grindSetting || '—'}</span></div>
+                    {fav.waterTemp != null && <div className="param-item"><span className="param-label">水温</span><span className="param-value">{fmtNum(fav.waterTemp)}℃</span></div>}
+                    <div className="param-item"><span className="param-label">时间</span><span className="param-value">{fav.extractionSeconds}s</span></div>
+                    <div className="param-item"><span className="param-label">出液</span><span className="param-value">{fmtNum(fav.yieldGrams)}g</span></div>
+                    {!!fav.doseGrams && <div className="param-item"><span className="param-label">粉液比</span><span className="param-value">1:{(fav.yieldGrams / fav.doseGrams).toFixed(2)}</span></div>}
+                  </div>
+                  {(fav.basketType || optionLabel('drinkType', fav.drinkType)) && (
+                    <div className="muted small" style={{ marginTop: 6 }}>
+                      {[fav.basketType, optionLabel('drinkType', fav.drinkType)].filter(Boolean).join(' · ')}
+                    </div>
+                  )}
+                </div>
+              )}
+              <div className="small" style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid var(--border)', color: 'var(--primary)' }}>
+                查看该豆子的萃取记录 ›
+              </div>
             </div>
           )
         })}
@@ -92,18 +131,28 @@ export function BeanModal({ bean, roasters, varietals, processMethods = [], roas
     components: bean.components || [],
   })
   const [error, setError] = useState('')
+  const [cropSrc, setCropSrc] = useState('')
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
 
-  const pickImage = async (e) => {
+  const pickImage = (e) => {
     const file = e.target.files?.[0]
-    if (!file) return
+    if (file) {
+      if (cropSrc) URL.revokeObjectURL(cropSrc)
+      setCropSrc(URL.createObjectURL(file))
+    }
+    e.target.value = ''
+  }
+
+  const confirmCrop = async (file) => {
     try {
       const res = await api.upload(file)
       set('imagePath', res.url || imageUrl(res.path))
     } catch (err) {
       setError('图片上传失败：' + err.message)
+    } finally {
+      if (cropSrc) URL.revokeObjectURL(cropSrc)
+      setCropSrc('')
     }
-    e.target.value = ''
   }
 
   const addComponent = () => set('components', [...form.components, { name: '', origin: '', varietal: '', processMethod: '', roastLevel: form.roastLevel }])
@@ -139,6 +188,7 @@ export function BeanModal({ bean, roasters, varietals, processMethods = [], roas
   }
 
   return (
+    <>
     <Modal title={bean.id ? '编辑豆子' : '新增豆子'} onClose={onClose}
       actions={<>
         {!!bean.id && <button className="btn btn-danger" onClick={remove}>删除</button>}
@@ -189,5 +239,9 @@ export function BeanModal({ bean, roasters, varietals, processMethods = [], roas
       )}
       {error && <div className="error" style={{ marginTop: 10 }}>{error}</div>}
     </Modal>
+    {cropSrc && <ImageCropper src={cropSrc}
+      onCancel={() => { URL.revokeObjectURL(cropSrc); setCropSrc('') }}
+      onConfirm={confirmCrop} />}
+    </>
   )
 }

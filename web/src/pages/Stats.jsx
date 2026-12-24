@@ -69,9 +69,9 @@ function TrendChart({ values }) {
   const pts = values.map((v, i) => [pad + i * step, h - pad - (v / 5) * (h - 2 * pad)])
   const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ')
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 180, background: 'rgba(78,52,46,.04)', borderRadius: 8 }}>
-      {pts.length > 1 && <path d={path} fill="none" stroke="#4E342E" strokeWidth="2.5" />}
-      {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="4" fill="#FFB300" />)}
+    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 180, background: 'rgba(255,111,160,.08)', borderRadius: 8 }}>
+      {pts.length > 1 && <path d={path} fill="none" stroke="#FF6FA0" strokeWidth="2.5" />}
+      {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="4" fill="#FFE566" stroke="#7A4B36" strokeWidth="1" />)}
     </svg>
   )
 }

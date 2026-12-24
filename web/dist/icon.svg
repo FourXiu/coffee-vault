@@ -1,9 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#4E342E"/>
-  <ellipse cx="256" cy="360" rx="150" ry="26" fill="#3E2723"/>
-  <path d="M130 200 h220 v90 a110 110 0 0 1 -220 0 z" fill="#FFF8F0"/>
-  <path d="M350 220 h20 a60 60 0 0 1 0 120 h-20" fill="none" stroke="#FFF8F0" stroke-width="24"/>
-  <ellipse cx="240" cy="200" rx="110" ry="24" fill="#6D4C41"/>
-  <path d="M200 150 q-20 -30 5 -55 q-25 -25 -5 -55" fill="none" stroke="#FFB300" stroke-width="14" stroke-linecap="round"/>
-  <path d="M265 150 q-20 -30 5 -55 q-25 -25 -5 -55" fill="none" stroke="#FFB300" stroke-width="14" stroke-linecap="round"/>
+  <defs>
+    <clipPath id="round"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="512" height="512" fill="#FFF9EC"/>
+    <path d="M-20 96 C80 40 160 152 260 96 C360 40 440 152 532 96" fill="none" stroke="#FFC2D8" stroke-width="26"/>
+    <path d="M-20 420 C80 364 160 476 260 420 C360 364 440 476 532 420" fill="none" stroke="#FFC2D8" stroke-width="26"/>
+    <circle cx="72" cy="256" r="12" fill="#FFE566"/>
+    <circle cx="440" cy="248" r="12" fill="#FFE566"/>
+    <circle cx="120" cy="150" r="9" fill="#FFC2D8"/>
+    <circle cx="392" cy="362" r="9" fill="#FFC2D8"/>
+    <g transform="rotate(-22 256 256)">
+      <g transform="translate(30 30)">
+        <ellipse cx="256" cy="256" rx="95" ry="130" fill="#C97F8A" stroke="#7A4B36" stroke-width="8"/>
+      </g>
+      <g transform="translate(15 15)">
+        <ellipse cx="256" cy="256" rx="95" ry="130" fill="#E58AA0" stroke="#7A4B36" stroke-width="8"/>
+      </g>
+      <ellipse cx="256" cy="256" rx="95" ry="130" fill="#FF6FA0" stroke="#7A4B36" stroke-width="8"/>
+      <path d="M256 140 C200 205 312 307 256 372" fill="none" stroke="#FFE566" stroke-width="20" stroke-linecap="round"/>
+    </g>
+  </g>
 </svg>

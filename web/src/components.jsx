@@ -25,13 +25,21 @@ export function optionDefault(category) {
 export function optionDefaultDose(value) {
   return optionItems('roastLevel').find((o) => o.value === value)?.defaultDose || 0
 }
+export function optionRecipe(category, value) {
+  return optionItems(category).find((o) => o.value === value)?.recipe || ''
+}
+export function optionRecipeItems(category, value) {
+  const raw = optionItems(category).find((o) => o.value === value)?.recipeItems
+  if (Array.isArray(raw)) return raw
+  try { return JSON.parse(raw || '[]') } catch (_) { return [] }
+}
 
 function contrastText(hex) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || '')
   if (!m) return '#fff'
   const n = parseInt(m[1], 16)
   const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#3E2723' : '#fff'
+  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#4A2B32' : '#fff'
 }
 
 export function daysBetween(from, to = Date.now()) {
@@ -132,9 +140,9 @@ export function ComboField({ label, value, onChange, suggestions, required, plac
 
 export function Checkbox({ label, checked, onChange }) {
   return (
-    <label className="row" style={{ cursor: 'pointer' }}>
+    <label className="row check-field" style={{ cursor: 'pointer' }}>
       <input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
-      {label}
+      <span>{label}</span>
     </label>
   )
 }

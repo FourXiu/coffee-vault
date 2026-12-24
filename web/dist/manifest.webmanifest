@@ -3,9 +3,9 @@
   "short_name": "咖啡",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFF8F0",
-  "theme_color": "#4E342E",
+  "background_color": "#FFF9EC",
+  "theme_color": "#FF6FA0",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/icon.svg?v=20261204b", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }

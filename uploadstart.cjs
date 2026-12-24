@@ -1,5 +1,6 @@
 const { Client } = require('ssh2');
 const fs = require('fs');
+const _cred = require('./nas_cred.cjs')();
 const c = new Client();
 const REMOTE = '/home/a651568441/docker/coffee/start.sh';
 c.on('ready', () => {
@@ -18,4 +19,4 @@ c.on('ready', () => {
     });
   });
 });
-c.connect({ host: process.env.NAS_HOST, port: 22, username: process.env.NAS_USER, password: process.env.NAS_PASS, readyTimeout: 20000 });
+c.connect({ host: _cred.host, port: _cred.port, username: _cred.username, password: _cred.password, readyTimeout: 20000 });

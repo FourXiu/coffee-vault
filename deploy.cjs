@@ -2,10 +2,11 @@ const { Client } = require('ssh2');
 const fs = require('fs');
 const path = require('path');
 
-const HOST = process.env.NAS_HOST || '192.168.1.4';
-const PORT = parseInt(process.env.NAS_PORT || '22', 10);
-const USER = process.env.NAS_USER || 'a651568441';
-const PASS = process.env.NAS_PASS || '';
+const _cred = require('./nas_cred.cjs')();
+const HOST = _cred.host;
+const PORT = _cred.port;
+const USER = _cred.username;
+const PASS = _cred.password;
 const REMOTE_DIR = process.env.NAS_DIR || '/home/a651568441/docker/coffee';
 const LOCAL_DIR = path.join(__dirname);
 
