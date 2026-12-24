@@ -11,7 +11,7 @@ function paramsOf(r) {
     ['时间', `${r.extractionSeconds}s`],
     ['出液', `${fmtNum(r.yieldGrams)}g`],
   ]
-  if (r.doseGrams > 0) out.push(['粉液比', `1:${(r.yieldGrams / r.doseGrams).toFixed(2)}`])
+  if (r.doseGrams > 0) out.push(['粉水比', `1:${(r.yieldGrams / r.doseGrams).toFixed(2)}`])
   if (r.waterTemp != null) out.push(['水温', `${fmtNum(r.waterTemp)}℃`])
   if (r.basketType) out.push(['粉碗', r.basketType])
   if (r.preInfusionSeconds != null) out.push(['预浸', `${r.preInfusionSeconds}s`])

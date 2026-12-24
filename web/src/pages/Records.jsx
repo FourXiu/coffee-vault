@@ -65,7 +65,7 @@ function extractionParams(r) {
   if (r.iceGrams != null) out.push(['冰量', `${r.iceGrams}g`])
   if (r.syrup) out.push(['糖浆', r.syrup])
   if (r.totalMl != null) out.push(['总量', `${r.totalMl}ml`])
-  if (r.doseGrams > 0) out.push(['粉液比', `1:${(r.yieldGrams / r.doseGrams).toFixed(1)}`])
+  if (r.doseGrams > 0) out.push(['粉水比', `1:${(r.yieldGrams / r.doseGrams).toFixed(1)}`])
   return out
 }
 

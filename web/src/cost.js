@@ -32,7 +32,20 @@ function fmtAmount(value) {
   return parseFloat(n.toFixed(2)).toString()
 }
 
-/** 原料配比参数块：浓缩份数、浓缩克数 + 每一种原料及其用量。 */
+/** 这杯的最终总液量（ml）：优先手填的总容量，否则合计浓缩液 + 各原料 + 冰（1g≈1ml）。 */
+export function totalLiquidMl(record) {
+  if (record.totalMl != null && Number(record.totalMl) > 0) return Number(record.totalMl)
+  const concentrate = record.concentrateGrams != null
+    ? Number(record.concentrateGrams)
+    : Number(record.yieldGrams || 0) * Number(record.espressoShots || 1)
+  const items = recordIngredients(record)
+  const liquid = items.length
+    ? items.reduce((s, it) => s + Number(it.amountMl || 0), 0)
+    : Number(record.waterMl || 0) + Number(record.milkMl || 0)
+  return concentrate + liquid + Number(record.iceGrams || 0)
+}
+
+/** 原料配比参数块：浓缩份数、浓缩克数 + 每一种原料及其用量 + 总液量、最终粉液比。 */
 export function recipeParamsOf(record, ingredientMap = {}) {
   const concentrateGrams = record.concentrateGrams != null
     ? record.concentrateGrams
@@ -46,6 +59,10 @@ export function recipeParamsOf(record, ingredientMap = {}) {
       const name = item.name || ingredientMap[Number(item.ingredientId)]?.name || '原料'
       out.push([name, `${fmtAmount(item.amountMl)}ml`])
     })
+  const total = totalLiquidMl(record)
+  if (total > 0) out.push(['总液量', `${fmtAmount(total)}ml`])
+  const dose = Number(record.doseGrams || 0)
+  if (dose > 0 && total > 0) out.push(['最终粉液比', `1:${(total / dose).toFixed(2)}`])
   return out
 }
 

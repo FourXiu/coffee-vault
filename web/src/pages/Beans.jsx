@@ -87,7 +87,7 @@ export function BeansPage({ onBeanClick, onShowRecords }) {
                     {fav.waterTemp != null && <div className="param-item"><span className="param-label">水温</span><span className="param-value">{fmtNum(fav.waterTemp)}℃</span></div>}
                     <div className="param-item"><span className="param-label">时间</span><span className="param-value">{fav.extractionSeconds}s</span></div>
                     <div className="param-item"><span className="param-label">出液</span><span className="param-value">{fmtNum(fav.yieldGrams)}g</span></div>
-                    {!!fav.doseGrams && <div className="param-item"><span className="param-label">粉液比</span><span className="param-value">1:{(fav.yieldGrams / fav.doseGrams).toFixed(2)}</span></div>}
+                    {!!fav.doseGrams && <div className="param-item"><span className="param-label">粉水比</span><span className="param-value">1:{(fav.yieldGrams / fav.doseGrams).toFixed(2)}</span></div>}
                   </div>
                   {(fav.basketType || optionLabel('drinkType', fav.drinkType)) && (
                     <div className="muted small" style={{ marginTop: 6 }}>
