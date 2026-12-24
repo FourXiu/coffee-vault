@@ -1,11 +1,11 @@
 {
-  "name": "咖啡记录",
-  "short_name": "咖啡",
+  "name": "CoffeeVault · 咖啡冲煮宝库",
+  "short_name": "CoffeeVault",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFF9EC",
   "theme_color": "#FF6FA0",
   "icons": [
-    { "src": "/icon.svg?v=20261204b", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/icon.svg?v=20261224", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
