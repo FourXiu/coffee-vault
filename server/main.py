@@ -1332,7 +1332,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def serve_static(self, path):
         if not os.path.isdir(STATIC_DIR):
-            body = b"<h1>Coffee Log API</h1><p>Frontend not built yet.</p>"
+            body = b"<h1>CoffeeVault API</h1><p>Frontend not built yet.</p>"
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -1364,5 +1364,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
-    print(f"Coffee Log server on port {port}, data dir: {DATA_DIR}", flush=True)
+    print(f"CoffeeVault server on port {port}, data dir: {DATA_DIR}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()

@@ -159,7 +159,7 @@ function App() {
               </g>
             </svg>
           </span>
-          <span>Coffee Log</span>
+          <span>CoffeeVault</span>
         </div>
         <nav>
           <button className={recordsActive ? 'active' : ''} onClick={() => goTab('records')}>
